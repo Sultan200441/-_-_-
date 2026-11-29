@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome — Лаборатория ссылок</title>
+
+    <!-- Шрифт Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* =========================================================
+           ТЕМА, СТЕКЛЯННЫЕ КОЛБЫ, ЖИДКОСТЬ И 3D-ШАРИКИ
+           ========================================================= */
+        :root {
+            --bg-main: #eef2f9;
+            --flask-glass-bg: rgba(255, 255, 255, 0.58);
+            --flask-neck-bg: rgba(255, 255, 255, 0.72);
+            --flask-border: rgba(148, 163, 184, 0.45);
+            --flask-inner-shadow: inset 0 0 32px rgba(255, 255, 255, 0.75), inset 0 -24px 44px var(--flask-glow-soft);
+        }
+
+        html.dark {
+            --bg-main: #050814;
+            --flask-glass-bg: rgba(13, 20, 38, 0.56);
+            --flask-neck-bg: rgba(20, 30, 54, 0.72);
+            --flask-border: rgba(255, 255, 255, 0.14);
+            --flask-inner-shadow: inset 0 0 38px rgba(255, 255, 255, 0.05), inset 0 -30px 54px var(--flask-glow-soft);
+        }
+
+        body {
+            background-color: var(--bg-main);
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+
+        /* Обёртка колбы вместе с горлышком */
+        .flask-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Стеклянное горлышко и ободок колбы */
+        .flask-neck {
+            width: 44%;
+            height: 16px;
+            background: var(--flask-neck-bg);
+            border: 1.5px solid var(--flask-border);
+            border-bottom: none;
+            border-radius: 10px 10px 0 0;
+            position: relative;
+            z-index: 5;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.25);
+        }
+
+        .flask-neck::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: -6px;
+            right: -6px;
+            height: 6px;
+            border-radius: 999px;
+            background: var(--flask-neck-bg);
+            border: 1.5px solid var(--flask-border);
+            box-shadow: 0 2px 10px var(--flask-glow-rim), inset 0 1px 2px rgba(255, 255, 255, 0.4);
+        }
+
+        /* Стеклянный корпус колбы */
+        .flask-shell {
+            width: 100%;
+            position: relative;
+            border-radius: 26px 26px 54px 54px;
+            background: var(--flask-glass-bg);
+            border: 1.5px solid var(--flask-border);
+            box-shadow:
+                0 22px 48px -18px rgba(0, 0, 0, 0.38),
+                0 0 30px -8px var(--flask-glow-rim),
+                var(--flask-inner-shadow);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            transition: transform 0.25s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .flask-shell:hover {
+            border-color: var(--flask-glow-border);
+            box-shadow:
+                0 26px 56px -16px rgba(0, 0, 0, 0.48),
+                0 0 42px -6px var(--flask-glow-rim),
+                var(--flask-inner-shadow);
+        }
+
+        /* Анимация встряхивания колбы */
+        @keyframes flaskShake {
+            0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+            15% { transform: translate3d(-6px, -4px, 0) rotate(-1.5deg); }
+            30% { transform: translate3d(6px, 3px, 0) rotate(1.5deg); }
+            45% { transform: translate3d(-5px, -2px, 0) rotate(-1.0deg); }
+            60% { transform: translate3d(4px, 2px, 0) rotate(0.8deg); }
+            75% { transform: translate3d(-2px, -1px, 0) rotate(-0.3deg); }
+        }
+        .flask-shaking {
+            animation: flaskShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+
+        /* Вертикальные стеклянные блики */
+        .flask-glass-highlight-left {
+            position: absolute;
+            top: 64px;
+            bottom: 34px;
+            left: 10px;
+            width: 8px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.44) 0%, rgba(255,255,255,0.12) 48%, rgba(255,255,255,0.02) 100%);
+            pointer-events: none;
+            z-index: 25;
+        }
+
+        .flask-glass-highlight-right {
+            position: absolute;
+            top: 84px;
+            bottom: 46px;
+            right: 11px;
+            width: 4px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0.04) 100%);
+            pointer-events: none;
+            z-index: 25;
+        }
+
+        /* Светящаяся жидкость внутри колбы (настраиваемый уровень) */
+        .flask-liquid {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: var(--liquid-level, 42%);
+            border-radius: 0 0 52px 52px;
+            background: linear-gradient(180deg, var(--flask-glow-soft) 0%, var(--flask-glow-bottom) 100%);
+            border-top: 1px solid var(--flask-glow-border);
+            pointer-events: none;
+            z-index: 1;
+            transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow: hidden;
+        }
+
+        .flask-liquid::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -25%;
+            width: 150%;
+            height: 12px;
+            background: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.32) 0%, transparent 75%);
+            animation: liquidShimmer 5s ease-in-out infinite alternate;
+        }
+
+        @keyframes liquidShimmer {
+            0% { transform: translateX(-8%); opacity: 0.5; }
+            100% { transform: translateX(8%); opacity: 0.9; }
+        }
+
+        /* Декоративные всплывающие микро-пузырьки */
+        @keyframes microFloat {
+            0% {
+                transform: translateY(0) scale(0.75);
+                opacity: 0;
+            }
+            20% { opacity: 0.55; }
+            80% { opacity: 0.35; }
+            100% {
+                transform: translateY(-310px) scale(1.15);
+                opacity: 0;
+            }
+        }
+        .micro-particle {
+            position: absolute;
+            bottom: 10px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), var(--flask-glow-rim));
+            pointer-events: none;
+            z-index: 2;
+            animation: microFloat var(--dur, 7s) ease-in infinite;
+            animation-delay: var(--delay, 0s);
+        }
+
+        /* Физическая камера колбы */
+        .flask-chamber {
+            position: relative;
+            width: 100%;
+            height: 390px;
+            overflow: hidden;
+            border-radius: 0 0 52px 52px;
+            z-index: 10;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Карточка "+ Добавить колбу" в сетке */
+        .add-flask-card {
+            margin-top: 16px;
+            min-height: 448px;
+            border-radius: 26px 26px 54px 54px;
+            border: 2px dashed rgba(148, 163, 184, 0.42);
+            background: rgba(255, 255, 255, 0.32);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: all 0.25s ease;
+        }
+        html.dark .add-flask-card {
+            border-color: rgba(255, 255, 255, 0.16);
+            background: rgba(15, 23, 42, 0.28);
+        }
+        .add-flask-card:hover {
+            border-color: rgba(34, 211, 238, 0.7);
+            background: rgba(6, 182, 212, 0.08);
+            transform: translateY(-3px);
+            box-shadow: 0 18px 40px -16px rgba(6, 182, 212, 0.28);
+        }
+
+        /* Обёртка физического шарика */
+        .bubble-node {
+            position: absolute;
+            top: 0;
+            left: 0;
+            will-change: transform;
+            touch-action: none;
+            cursor: grab;
+            z-index: 12;
+            transition: opacity 0.25s ease, filter 0.25s ease;
+        }
+        .bubble-node:active,
+        .bubble-node.is-dragging {
+            cursor: grabbing;
+            z-index: 30;
+        }
+        .bubble-node:hover {
+            z-index: 26;
+        }
+
+        /* Поисковая подсветка / затемнение */
+        .bubble-node.search-dimmed {
+            opacity: 0.16;
+            filter: grayscale(0.8);
+        }
+        .bubble-node.search-match .bubble-sphere {
+            box-shadow:
+                0 0 0 3px rgba(255, 255, 255, 0.92),
+                0 0 28px 6px var(--bubble-glow),
+                inset -8px -10px 18px rgba(0, 0, 0, 0.35),
+                inset 5px 6px 14px rgba(255, 255, 255, 0.45);
+        }
+
+        /* Глянцевая 3D-сфера шарика */
+        .bubble-sphere {
+            width: 100%;
+            height: 100%;
+            border-radius: 999px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            text-align: center;
+            background: radial-gradient(circle at 32% 26%, var(--bubble-light) 0%, var(--bubble-mid) 52%, var(--bubble-dark) 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.42);
+            box-shadow:
+                0 10px 22px -6px rgba(0, 0, 0, 0.45),
+                0 0 18px -2px var(--bubble-glow),
+                inset -8px -10px 18px rgba(0, 0, 0, 0.34),
+                inset 5px 6px 14px rgba(255, 255, 255, 0.44);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+            overflow: hidden;
+        }
+
+        .bubble-node:hover .bubble-sphere {
+            transform: scale(1.08);
+            box-shadow:
+                0 14px 28px -6px rgba(0, 0, 0, 0.55),
+                0 0 26px 2px var(--bubble-glow),
+                inset -8px -10px 18px rgba(0, 0, 0, 0.28),
+                inset 6px 7px 16px rgba(255, 255, 255, 0.56);
+        }
+
+        .bubble-node.is-dragging .bubble-sphere {
+            transform: scale(1.12);
+        }
+
+        /* Глянцевый блик на 3D-сфере */
+        .bubble-sphere::before {
+            content: '';
+            position: absolute;
+            top: 9%;
+            left: 17%;
+            width: 38%;
+            height: 22%;
+            border-radius: 999px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.08) 100%);
+            transform: rotate(-24deg);
+            pointer-events: none;
+        }
+
+        /* Нижний рефлекс света на сфере */
+        .bubble-sphere::after {
+            content: '';
+            position: absolute;
+            bottom: 7%;
+            right: 18%;
+            width: 24%;
+            height: 12%;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.24);
+            filter: blur(2px);
+            transform: rotate(-20deg);
+            pointer-events: none;
+        }
+
+        /* Значок режима редактирования на шарике */
+        .edit-badge {
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            width: 22px;
+            height: 22px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.88);
+            color: #fff;
+            border: 1.5px solid rgba(255, 255, 255, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            z-index: 5;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Фавиконка внутри шарика */
+        .bubble-favicon {
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 2px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+            pointer-events: none;
+            object-fit: contain;
+        }
+
+        /* Текст внутри шарика */
+        .bubble-label {
+            color: #ffffff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72);
+            line-height: 1.1;
+            max-width: 92%;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-word;
+            pointer-events: none;
+        }
+
+        /* Анимации модалок */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-fade-in { animation: fadeIn 0.2s ease-out; }
+        .animate-pop-in { animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased text-slate-900 dark:text-slate-100 overflow-x-hidden relative selection:bg-cyan-500/30">
+
+    <!-- Фоновое неоновое свечение лаборатории -->
+    <div aria-hidden="true" class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div class="absolute -top-36 left-1/4 w-[34rem] h-[34rem] rounded-full bg-cyan-500/12 dark:bg-cyan-500/15 blur-3xl"></div>
+        <div class="absolute top-1/3 -right-32 w-[28rem] h-[28rem] rounded-full bg-purple-500/12 dark:bg-fuchsia-600/15 blur-3xl"></div>
+        <div class="absolute -bottom-36 left-10 w-[30rem] h-[30rem] rounded-full bg-emerald-500/10 dark:bg-emerald-500/12 blur-3xl"></div>
+    </div>
+
+    <!-- Главный контейнер -->
+    <div class="max-w-[1460px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col min-h-screen">
+
+        <!-- =========================================================
+             ВЕРХНЯЯ ПАНЕЛЬ (DASHBOARD HEADER)
+             ========================================================= -->
+        <header class="rounded-3xl bg-white/78 dark:bg-slate-900/68 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 shadow-lg shadow-slate-900/5 dark:shadow-black/35 p-4 sm:p-5 mb-6">
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+
+                <!-- Левая часть: Часы, дата и редактируемое приветствие -->
+                <div class="flex flex-wrap items-center gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-400 via-indigo-500 to-purple-600 p-[1.5px] shadow-lg shadow-cyan-500/20 shrink-0">
+                            <div class="w-full h-full rounded-[14.5px] bg-white dark:bg-slate-950 flex items-center justify-center text-xl">
+                                🧪
+                            </div>
+                        </div>
+                        <div>
+                            <div id="clockDisplay" class="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums leading-none bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-cyan-200 bg-clip-text text-transparent">
+                                00:00
+                            </div>
+                            <div id="dateDisplay" class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">
+                                Загрузка...
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hidden sm:block h-9 w-px bg-slate-200 dark:bg-white/10"></div>
+
+                    <!-- Редактируемое приветствие -->
+                    <div class="flex items-center">
+                        <button id="greetingBtn" type="button" title="Нажми, чтобы изменить имя или приветствие" class="group inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl hover:bg-slate-200/60 dark:hover:bg-white/10 transition-colors cursor-pointer text-left">
+                            <span id="greetingDisplay" class="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100">Привет, Друг!</span>
+                            <svg class="w-3.5 h-3.5 text-slate-400 opacity-50 group-hover:opacity-100 transition-opacity shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                            </svg>
+                        </button>
+                        <input id="greetingInput" type="text" maxlength="45" class="hidden px-3 py-1.5 rounded-2xl bg-white dark:bg-slate-950 border border-cyan-500 text-base sm:text-lg font-bold text-slate-900 dark:text-white outline-none w-52 sm:w-60">
+                    </div>
+                </div>
+
+                <!-- Центр: Умный поиск -->
+                <form id="searchForm" class="relative flex-1 max-w-xl w-full">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                    <input id="searchInput" type="text" autocomplete="off" placeholder="Найти шарик или нажать Enter для Google..." class="w-full pl-10 pr-24 py-2.5 rounded-2xl bg-slate-100/90 dark:bg-slate-950/75 border border-slate-200 dark:border-white/10 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 outline-none transition-all">
+                    <div class="absolute inset-y-0 right-2 flex items-center gap-1">
+                        <button id="clearSearchBtn" type="button" title="Очистить" class="hidden p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                        <button type="submit" class="px-2.5 py-1 rounded-xl bg-white dark:bg-white/10 hover:bg-cyan-500 hover:text-white text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors cursor-pointer">
+                            Google ↵
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Правая часть: Кнопки управления -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Главная кнопка: + Новая колба -->
+                    <button id="addFlaskBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white shadow-lg shadow-cyan-500/25 active:scale-95 transition-all cursor-pointer">
+                        <span>+ Новая колба</span>
+                    </button>
+
+                    <!-- + Шарик -->
+                    <button id="addBubbleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-950 hover:opacity-90 active:scale-95 transition-all cursor-pointer">
+                        <span>+ Шарик</span>
+                    </button>
+
+                    <!-- Режим физики -->
+                    <button id="physicsToggleBtn" type="button" title="Переключить режим физики" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 active:scale-95 transition-all cursor-pointer">
+                        <span id="physicsIcon">🫧</span>
+                        <span id="physicsLabel">Невесомость</span>
+                    </button>
+
+                    <!-- Встряхнуть все -->
+                    <button id="shakeAllBtn" type="button" title="Встряхнуть все колбы" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-white/10 hover:bg-purple-500/20 hover:text-purple-600 dark:hover:text-purple-300 border border-slate-200/80 dark:border-white/10 active:scale-95 transition-all cursor-pointer">
+                        <span>🫨</span>
+                        <span class="hidden md:inline">Встряхнуть все</span>
+                    </button>
+
+                    <!-- Режим редактирования шариков -->
+                    <button id="editModeBtn" type="button" title="Режим редактирования шариков" class="p-2.5 rounded-2xl bg-slate-100 dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-amber-500/50 active:scale-95 transition-all cursor-pointer">
+                        <span class="text-sm leading-none">✏️</span>
+                    </button>
+
+                    <!-- Тема -->
+                    <button id="themeToggleBtn" type="button" title="Сменить тему" class="p-2.5 rounded-2xl bg-slate-100 dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:text-cyan-500 active:scale-95 transition-all cursor-pointer">
+                        <svg class="w-4 h-4 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <svg class="w-4 h-4 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                    </button>
+
+                    <!-- Настройки / Бэкап -->
+                    <button id="settingsBtn" type="button" title="Настройки и резервная копия" class="p-2.5 rounded-2xl bg-slate-100 dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:text-cyan-500 active:scale-95 transition-all cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Баннер активного режима редактирования шариков -->
+            <div id="editModeBanner" class="hidden mt-3 pt-3 border-t border-amber-500/25 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-600 dark:text-amber-300 font-medium">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span>Режим редактирования: кликни по любому шарику, чтобы изменить или удалить его (также работает правый клик).</span>
+                </div>
+                <button id="exitEditModeBtn" type="button" class="px-3 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 font-semibold cursor-pointer">
+                    Готово
+                </button>
+            </div>
+        </header>
+
+        <!-- =========================================================
+             СЕТКА СТЕКЛЯННЫХ КОЛБ + КАРТОЧКА "+ ДОБАВИТЬ КОЛБУ"
+             ========================================================= -->
+        <main id="flasksGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 sm:gap-6 flex-1 items-start pb-10">
+            <!-- Колбы и карточка добавления рендерятся динамически -->
+        </main>
+
+        <!-- Подвал с подсказками -->
+        <footer class="mt-auto pt-4 pb-2 border-t border-slate-200/70 dark:border-white/5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-500">
+            <div>Хватай и кидай шарики внутри колб • Клик открывает сайт • Правый клик редактирует шарик</div>
+            <div>Нажми <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300 font-sans">/</kbd> для поиска • Автосохранение в браузере</div>
+        </footer>
+    </div>
+
+    <!-- =========================================================
+         ПЛАВАЮЩАЯ ПОДСКАЗКА (TOOLTIP) ПРИ НАВЕДЕНИИ НА ШАРИК
+         ========================================================= -->
+    <div id="bubbleTooltip" class="fixed z-[80] pointer-events-none hidden px-3.5 py-2 rounded-2xl bg-slate-950/92 dark:bg-slate-900/95 text-white border border-white/15 shadow-2xl backdrop-blur-md max-w-xs transition-opacity duration-150">
+        <div id="tooltipTitle" class="text-xs font-bold truncate"></div>
+        <div id="tooltipUrl" class="text-[11px] text-cyan-300/90 truncate mt-0.5"></div>
+    </div>
+
+    <!-- =========================================================
+         МОДАЛЬНОЕ ОКНО: ДОБАВИТЬ / РЕДАКТИРОВАТЬ КОЛБУ
+         ========================================================= -->
+    <div id="flaskModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm animate-fade-in">
+        <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-2xl p-6 animate-pop-in max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-5">
+                <h2 id="flaskModalTitle" class="text-lg font-bold text-slate-900 dark:text-white">Новая колба</h2>
+                <button type="button" data-close-modal="flaskModal" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer">✕</button>
+            </div>
+
+            <form id="flaskForm" class="space-y-4">
+                <input type="hidden" id="flaskIdInput">
+
+                <div>
+                    <label for="flaskNameInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Название колбы *</label>
+                    <input id="flaskNameInput" type="text" required maxlength="28" placeholder="Например: Нейросети, Школа, Игры" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 focus:border-cyan-500 text-sm outline-none">
+                </div>
+
+                <div>
+                    <label for="flaskEmojiInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Иконка / Эмодзи</label>
+                    <div class="flex items-start gap-2.5">
+                        <input id="flaskEmojiInput" type="text" maxlength="4" value="🧪" class="w-14 h-11 px-2 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-xl text-center outline-none shrink-0">
+                        <div id="flaskEmojiPresets" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Неоновый цвет колбы</label>
+                    <div id="flaskColorPicker" class="grid grid-cols-4 gap-2"></div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="flaskLiquidInput" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Уровень свечения жидкости</label>
+                        <span id="flaskLiquidValue" class="text-xs font-bold text-cyan-600 dark:text-cyan-400 tabular-nums">45%</span>
+                    </div>
+                    <input id="flaskLiquidInput" type="range" min="15" max="85" step="5" value="45" class="w-full accent-cyan-500 cursor-pointer">
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-3">
+                    <button type="button" data-close-modal="flaskModal" class="px-4 py-2 rounded-2xl text-sm font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer">Отмена</button>
+                    <button type="submit" class="px-5 py-2 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-sm font-semibold shadow-lg shadow-cyan-500/25 cursor-pointer">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         МОДАЛЬНОЕ ОКНО: ДОБАВИТЬ / РЕДАКТИРОВАТЬ ШАРИК (САЙТ)
+         ========================================================= -->
+    <div id="bubbleModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm animate-fade-in">
+        <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-2xl p-6 animate-pop-in max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-5">
+                <h2 id="bubbleModalTitle" class="text-lg font-bold text-slate-900 dark:text-white">Новый шарик</h2>
+                <button type="button" data-close-modal="bubbleModal" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer">✕</button>
+            </div>
+
+            <form id="bubbleForm" class="space-y-4">
+                <input type="hidden" id="bubbleIdInput">
+
+                <div>
+                    <label for="bubbleTitleInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Название сайта *</label>
+                    <input id="bubbleTitleInput" type="text" required maxlength="32" placeholder="Например: ChatGPT или Мой Планнер" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 focus:border-cyan-500 text-sm outline-none">
+                </div>
+
+                <div>
+                    <label for="bubbleUrlInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Ссылка (URL) *</label>
+                    <input id="bubbleUrlInput" type="text" required placeholder="https://example.com" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 focus:border-cyan-500 text-sm outline-none">
+                </div>
+
+                <div>
+                    <label for="bubbleFlaskSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Колба</label>
+                    <select id="bubbleFlaskSelect" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 focus:border-cyan-500 text-sm outline-none cursor-pointer"></select>
+                </div>
+
+                <!-- Иконка: авто-фавиконка или эмодзи -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-white/10 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Авто-иконка сайта (Favicon)</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input id="bubbleAutoFaviconToggle" type="checkbox" class="sr-only peer">
+                            <div class="w-10 h-5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-cyan-500"></div>
+                        </label>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <label for="bubbleEmojiInput" class="text-xs text-slate-500 dark:text-slate-400 shrink-0">Эмодзи (или запасная):</label>
+                        <input id="bubbleEmojiInput" type="text" maxlength="4" placeholder="🌐" class="w-16 px-2 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 focus:border-cyan-500 text-base text-center outline-none">
+                    </div>
+                </div>
+
+                <!-- Размер шарика S / M / L -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Размер шарика</label>
+                    <div class="grid grid-cols-3 gap-2" id="bubbleSizePicker">
+                        <button type="button" data-size="S" class="size-btn py-2 rounded-2xl text-xs font-bold border border-slate-200 dark:border-white/10 transition-all cursor-pointer">S — Малый</button>
+                        <button type="button" data-size="M" class="size-btn py-2 rounded-2xl text-xs font-bold border border-slate-200 dark:border-white/10 transition-all cursor-pointer">M — Средний</button>
+                        <button type="button" data-size="L" class="size-btn py-2 rounded-2xl text-xs font-bold border border-slate-200 dark:border-white/10 transition-all cursor-pointer">L — Крупный</button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between pt-3">
+                    <button id="deleteBubbleFromModalBtn" type="button" class="hidden px-3.5 py-2 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-sm font-semibold cursor-pointer">
+                        Удалить
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" data-close-modal="bubbleModal" class="px-4 py-2 rounded-2xl text-sm font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer">Отмена</button>
+                        <button type="submit" class="px-5 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-lg shadow-indigo-600/25 cursor-pointer">Сохранить</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ И РЕЗЕРВНАЯ КОПИЯ
+         ========================================================= -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm animate-fade-in">
+        <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-2xl p-6 animate-pop-in">
+            <div class="flex items-center justify-between mb-5">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Настройки и бэкап</h2>
+                <button type="button" data-close-modal="settingsModal" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer">✕</button>
+            </div>
+
+            <div class="space-y-4">
+                <div class="flex items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-white/10">
+                    <div>
+                        <div class="text-sm font-semibold">Открывать сайты в новой вкладке</div>
+                        <div class="text-xs text-slate-500 dark:text-slate-400">Чтобы колбы всегда оставались открытыми</div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input id="openNewTabToggle" type="checkbox" class="sr-only peer">
+                        <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-500"></div>
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="exportJsonBtn" type="button" class="px-4 py-3 rounded-2xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-sm font-semibold transition-colors cursor-pointer">
+                        ⬇ Экспорт JSON
+                    </button>
+                    <label class="px-4 py-3 rounded-2xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-sm font-semibold text-center transition-colors cursor-pointer">
+                        ⬆ Импорт JSON
+                        <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden">
+                    </label>
+                </div>
+
+                <button id="resetDefaultsBtn" type="button" class="w-full py-3 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-sm font-semibold transition-colors cursor-pointer">
+                    Сбросить по умолчанию
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         МОДАЛЬНОЕ ОКНО: ПОДТВЕРЖДЕНИЕ (БЕЗ alert/confirm)
+         ========================================================= -->
+    <div id="confirmModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm animate-fade-in">
+        <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-2xl p-6 animate-pop-in">
+            <h3 id="confirmTitle" class="text-base font-bold mb-2">Подтверждение</h3>
+            <p id="confirmMessage" class="text-sm text-slate-500 dark:text-slate-400 mb-5"></p>
+            <div class="flex justify-end gap-2">
+                <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-2xl text-sm font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer">Отмена</button>
+                <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold cursor-pointer">Удалить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Контейнер всплывающих уведомлений -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[90] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =========================================================
+         JAVASCRIPT: СОСТОЯНИЕ, 60 FPS 2D-ФИЗИКА И УПРАВЛЕНИЕ
+         ========================================================= -->
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEY = 'welcome_neon_lab_v3';
+
+            // Радиусы шариков (px) для S / M / L
+            const SIZE_RADIUS = { S: 36, M: 44, L: 52 };
+
+            // 8 неоновых цветовых тем для колб и 3D-шариков
+            const FLASK_THEMES = {
+                cyan: {
+                    name: 'Циан',
+                    swatch: '#06b6d4',
+                    glowRim: 'rgba(6, 182, 212, 0.36)',
+                    glowBorder: 'rgba(34, 211, 238, 0.58)',
+                    glowSoft: 'rgba(6, 182, 212, 0.14)',
+                    glowBottom: 'rgba(6, 182, 212, 0.32)',
+                    badgeBg: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300',
+                    bubbleLight: '#67e8f9',
+                    bubbleMid: '#0284c7',
+                    bubbleDark: '#0c4a6e',
+                    bubbleGlow: 'rgba(34, 211, 238, 0.5)'
+                },
+                purple: {
+                    name: 'Фиолетовый',
+                    swatch: '#a855f7',
+                    glowRim: 'rgba(168, 85, 247, 0.38)',
+                    glowBorder: 'rgba(192, 132, 252, 0.58)',
+                    glowSoft: 'rgba(168, 85, 247, 0.14)',
+                    glowBottom: 'rgba(168, 85, 247, 0.32)',
+                    badgeBg: 'bg-purple-500/15 text-purple-700 dark:text-purple-300',
+                    bubbleLight: '#e879f9',
+                    bubbleMid: '#7e22ce',
+                    bubbleDark: '#3b0764',
+                    bubbleGlow: 'rgba(192, 132, 252, 0.5)'
+                },
+                emerald: {
+                    name: 'Изумруд',
+                    swatch: '#10b981',
+                    glowRim: 'rgba(16, 185, 129, 0.36)',
+                    glowBorder: 'rgba(52, 211, 153, 0.58)',
+                    glowSoft: 'rgba(16, 185, 129, 0.14)',
+                    glowBottom: 'rgba(16, 185, 129, 0.3)',
+                    badgeBg: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+                    bubbleLight: '#6ee7b7',
+                    bubbleMid: '#059669',
+                    bubbleDark: '#064e3b',
+                    bubbleGlow: 'rgba(52, 211, 153, 0.48)'
+                },
+                amber: {
+                    name: 'Янтарь',
+                    swatch: '#f59e0b',
+                    glowRim: 'rgba(245, 158, 11, 0.36)',
+                    glowBorder: 'rgba(251, 191, 36, 0.58)',
+                    glowSoft: 'rgba(245, 158, 11, 0.14)',
+                    glowBottom: 'rgba(245, 158, 11, 0.3)',
+                    badgeBg: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+                    bubbleLight: '#fde047',
+                    bubbleMid: '#d97706',
+                    bubbleDark: '#78350f',
+                    bubbleGlow: 'rgba(251, 191, 36, 0.48)'
+                },
+                pink: {
+                    name: 'Розовый',
+                    swatch: '#ec4899',
+                    glowRim: 'rgba(236, 72, 153, 0.36)',
+                    glowBorder: 'rgba(244, 114, 182, 0.58)',
+                    glowSoft: 'rgba(236, 72, 153, 0.14)',
+                    glowBottom: 'rgba(236, 72, 153, 0.3)',
+                    badgeBg: 'bg-pink-500/15 text-pink-700 dark:text-pink-300',
+                    bubbleLight: '#f9a8d4',
+                    bubbleMid: '#db2777',
+                    bubbleDark: '#831843',
+                    bubbleGlow: 'rgba(244, 114, 182, 0.5)'
+                },
+                blue: {
+                    name: 'Синий',
+                    swatch: '#3b82f6',
+                    glowRim: 'rgba(59, 130, 246, 0.36)',
+                    glowBorder: 'rgba(96, 165, 250, 0.58)',
+                    glowSoft: 'rgba(59, 130, 246, 0.14)',
+                    glowBottom: 'rgba(59, 130, 246, 0.32)',
+                    badgeBg: 'bg-blue-500/15 text-blue-700 dark:text-blue-300',
+                    bubbleLight: '#93c5fd',
+                    bubbleMid: '#2563eb',
+                    bubbleDark: '#1e3a8a',
+                    bubbleGlow: 'rgba(96, 165, 250, 0.5)'
+                },
+                red: {
+                    name: 'Красный',
+                    swatch: '#ef4444',
+                    glowRim: 'rgba(239, 68, 68, 0.36)',
+                    glowBorder: 'rgba(248, 113, 113, 0.58)',
+                    glowSoft: 'rgba(239, 68, 68, 0.14)',
+                    glowBottom: 'rgba(239, 68, 68, 0.3)',
+                    badgeBg: 'bg-red-500/15 text-red-700 dark:text-red-300',
+                    bubbleLight: '#fca5a5',
+                    bubbleMid: '#dc2626',
+                    bubbleDark: '#7f1d1d',
+                    bubbleGlow: 'rgba(248, 113, 113, 0.5)'
+                },
+                lime: {
+                    name: 'Лайм',
+                    swatch: '#84cc16',
+                    glowRim: 'rgba(132, 204, 22, 0.36)',
+                    glowBorder: 'rgba(163, 230, 53, 0.58)',
+                    glowSoft: 'rgba(132, 204, 22, 0.14)',
+                    glowBottom: 'rgba(132, 204, 22, 0.3)',
+                    badgeBg: 'bg-lime-500/15 text-lime-700 dark:text-lime-300',
+                    bubbleLight: '#bef264',
+                    bubbleMid: '#65a30d',
+                    bubbleDark: '#365314',
+                    bubbleGlow: 'rgba(163, 230, 53, 0.48)'
+                }
+            };
+
+            const FLASK_EMOJI_PRESETS = [
+                '🏫', '🎮', '📅', '⚡', '🤖', '🚀', '🎵', '💻',
+                '📚', '🎨', '🧠', '🧪', '🔥', '🌍', '🎬', '💼'
+            ];
+
+            // Стартовые 4 колбы и шарики (русский язык)
+            function getDefaultState() {
+                return {
+                    theme: 'dark',
+                    greeting: 'Привет, Друг!',
+                    physicsMode: 'zero-g', // 'zero-g' | 'gravity'
+                    openInNewTab: true,
+                    flasks: [
+                        { id: 'flask_school', name: 'Школа', emoji: '🏫', color: 'cyan', liquidLevel: 42 },
+                        { id: 'flask_games', name: 'Игры с классом', emoji: '🎮', color: 'purple', liquidLevel: 48 },
+                        { id: 'flask_planner', name: 'Планнер', emoji: '📅', color: 'emerald', liquidLevel: 40 },
+                        { id: 'flask_motivation', name: 'Селф-мотивация', emoji: '⚡', color: 'amber', liquidLevel: 45 }
+                    ],
+                    bubbles: [
+                        // Школа
+                        { id: 'b1', flaskId: 'flask_school', title: 'Күнделік', url: 'https://kundelik.kz', emoji: '📘', useFavicon: true, size: 'L' },
+                        { id: 'b2', flaskId: 'flask_school', title: 'Classroom', url: 'https://classroom.google.com', emoji: '🏫', useFavicon: true, size: 'M' },
+                        { id: 'b3', flaskId: 'flask_school', title: 'Google Диск', url: 'https://drive.google.com', emoji: '📂', useFavicon: true, size: 'M' },
+                        { id: 'b4', flaskId: 'flask_school', title: 'Desmos', url: 'https://www.desmos.com/calculator', emoji: '📈', useFavicon: true, size: 'S' },
+                        // Игры с классом
+                        { id: 'b5', flaskId: 'flask_games', title: 'Kahoot!', url: 'https://kahoot.it', emoji: '🏆', useFavicon: true, size: 'L' },
+                        { id: 'b6', flaskId: 'flask_games', title: 'Quizizz', url: 'https://quizizz.com', emoji: '🎯', useFavicon: true, size: 'M' },
+                        { id: 'b7', flaskId: 'flask_games', title: 'Wordwall', url: 'https://wordwall.net', emoji: '🧩', useFavicon: true, size: 'M' },
+                        { id: 'b8', flaskId: 'flask_games', title: 'Baamboozle', url: 'https://www.baamboozle.com', emoji: '🕹️', useFavicon: true, size: 'S' },
+                        // Планнер
+                        { id: 'b9', flaskId: 'flask_planner', title: 'Календарь', url: 'https://calendar.google.com', emoji: '📆', useFavicon: true, size: 'L' },
+                        { id: 'b10', flaskId: 'flask_planner', title: 'Notion', url: 'https://www.notion.so', emoji: '📝', useFavicon: true, size: 'M' },
+                        { id: 'b11', flaskId: 'flask_planner', title: 'Trello', url: 'https://trello.com', emoji: '📋', useFavicon: true, size: 'M' },
+                        { id: 'b12', flaskId: 'flask_planner', title: 'Pomodoro', url: 'https://pomofocus.io', emoji: '⏱️', useFavicon: true, size: 'S' },
+                        // Селф-мотивация
+                        { id: 'b13', flaskId: 'flask_motivation', title: 'YouTube', url: 'https://www.youtube.com', emoji: '▶️', useFavicon: true, size: 'L' },
+                        { id: 'b14', flaskId: 'flask_motivation', title: 'Spotify', url: 'https://open.spotify.com', emoji: '🎧', useFavicon: true, size: 'M' },
+                        { id: 'b15', flaskId: 'flask_motivation', title: 'Habr', url: 'https://habr.com', emoji: '💡', useFavicon: true, size: 'M' },
+                        { id: 'b16', flaskId: 'flask_motivation', title: 'Цитаты', url: 'https://citaty.info', emoji: '✨', useFavicon: false, size: 'S' }
+                    ]
+                };
+            }
+
+            let state = loadState();
+            let editMode = false;
+            let searchQuery = '';
+            let selectedBubbleSize = 'M';
+            let selectedFlaskColor = 'cyan';
+            let confirmCallback = null;
+
+            // Карта физических симуляций по flaskId
+            const physicsWorld = new Map();
+            let resizeObserver = null;
+            let lastFrameTime = performance.now();
+
+            // Ссылки на DOM-элементы
+            const els = {
+                clockDisplay: document.getElementById('clockDisplay'),
+                dateDisplay: document.getElementById('dateDisplay'),
+                greetingBtn: document.getElementById('greetingBtn'),
+                greetingDisplay: document.getElementById('greetingDisplay'),
+                greetingInput: document.getElementById('greetingInput'),
+                searchForm: document.getElementById('searchForm'),
+                searchInput: document.getElementById('searchInput'),
+                clearSearchBtn: document.getElementById('clearSearchBtn'),
+                addFlaskBtn: document.getElementById('addFlaskBtn'),
+                addBubbleBtn: document.getElementById('addBubbleBtn'),
+                physicsToggleBtn: document.getElementById('physicsToggleBtn'),
+                physicsIcon: document.getElementById('physicsIcon'),
+                physicsLabel: document.getElementById('physicsLabel'),
+                shakeAllBtn: document.getElementById('shakeAllBtn'),
+                editModeBtn: document.getElementById('editModeBtn'),
+                editModeBanner: document.getElementById('editModeBanner'),
+                exitEditModeBtn: document.getElementById('exitEditModeBtn'),
+                themeToggleBtn: document.getElementById('themeToggleBtn'),
+                settingsBtn: document.getElementById('settingsBtn'),
+                flasksGrid: document.getElementById('flasksGrid'),
+                // Tooltip
+                bubbleTooltip: document.getElementById('bubbleTooltip'),
+                tooltipTitle: document.getElementById('tooltipTitle'),
+                tooltipUrl: document.getElementById('tooltipUrl'),
+                // Модалка колбы
+                flaskModal: document.getElementById('flaskModal'),
+                flaskModalTitle: document.getElementById('flaskModalTitle'),
+                flaskForm: document.getElementById('flaskForm'),
+                flaskIdInput: document.getElementById('flaskIdInput'),
+                flaskNameInput: document.getElementById('flaskNameInput'),
+                flaskEmojiInput: document.getElementById('flaskEmojiInput'),
+                flaskEmojiPresets: document.getElementById('flaskEmojiPresets'),
+                flaskColorPicker: document.getElementById('flaskColorPicker'),
+                flaskLiquidInput: document.getElementById('flaskLiquidInput'),
+                flaskLiquidValue: document.getElementById('flaskLiquidValue'),
+                // Модалка шарика
+                bubbleModal: document.getElementById('bubbleModal'),
+                bubbleModalTitle: document.getElementById('bubbleModalTitle'),
+                bubbleForm: document.getElementById('bubbleForm'),
+                bubbleIdInput: document.getElementById('bubbleIdInput'),
+                bubbleTitleInput: document.getElementById('bubbleTitleInput'),
+                bubbleUrlInput: document.getElementById('bubbleUrlInput'),
+                bubbleFlaskSelect: document.getElementById('bubbleFlaskSelect'),
+                bubbleAutoFaviconToggle: document.getElementById('bubbleAutoFaviconToggle'),
+                bubbleEmojiInput: document.getElementById('bubbleEmojiInput'),
+                bubbleSizePicker: document.getElementById('bubbleSizePicker'),
+                deleteBubbleFromModalBtn: document.getElementById('deleteBubbleFromModalBtn'),
+                // Модалка настроек
+                settingsModal: document.getElementById('settingsModal'),
+                openNewTabToggle: document.getElementById('openNewTabToggle'),
+                exportJsonBtn: document.getElementById('exportJsonBtn'),
+                importJsonInput: document.getElementById('importJsonInput'),
+                resetDefaultsBtn: document.getElementById('resetDefaultsBtn'),
+                // Подтверждение
+                confirmModal: document.getElementById('confirmModal'),
+                confirmTitle: document.getElementById('confirmTitle'),
+                confirmMessage: document.getElementById('confirmMessage'),
+                confirmCancelBtn: document.getElementById('confirmCancelBtn'),
+                confirmOkBtn: document.getElementById('confirmOkBtn'),
+                toastContainer: document.getElementById('toastContainer')
+            };
+
+            // =========================================================
+            // ХРАНИЛИЩЕ И УТИЛИТЫ
+            // =========================================================
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return getDefaultState();
+                    const parsed = JSON.parse(raw);
+                    if (!parsed || !Array.isArray(parsed.flasks) || !Array.isArray(parsed.bubbles)) {
+                        return getDefaultState();
+                    }
+                    return { ...getDefaultState(), ...parsed };
+                } catch {
+                    return getDefaultState();
+                }
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (err) {
+                    console.error('Ошибка сохранения:', err);
+                    showToast('Не удалось сохранить в localStorage', 'error');
+                }
+            }
+
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+
+            function normalizeUrl(url) {
+                const trimmed = (url || '').trim();
+                if (!trimmed) return '';
+                return /^https?:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed;
+            }
+
+            function extractDomain(url) {
+                try {
+                    return new URL(normalizeUrl(url)).hostname.replace(/^www\./i, '');
+                } catch {
+                    return url;
+                }
+            }
+
+            function getFaviconUrl(url) {
+                const domain = extractDomain(url);
+                if (!domain || !domain.includes('.')) return '';
+                return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
+            }
+
+            function generateId(prefix) {
+                return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+            }
+
+            function showToast(msg, type = 'success') {
+                const el = document.createElement('div');
+                const cls = type === 'error'
+                    ? 'bg-rose-600 text-white'
+                    : 'bg-slate-900 dark:bg-white text-white dark:text-slate-950';
+                el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold shadow-xl ${cls} animate-pop-in`;
+                el.textContent = msg;
+                els.toastContainer.appendChild(el);
+                setTimeout(() => {
+                    el.classList.add('opacity-0', 'transition-opacity', 'duration-300');
+                    setTimeout(() => el.remove(), 300);
+                }, 2400);
+            }
+
+            // =========================================================
+            // ЧАСЫ, ТЕМА И РЕЖИМЫ
+            // =========================================================
+
+            function updateClock() {
+                const now = new Date();
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                els.clockDisplay.textContent = `${hh}:${mm}`;
+                try {
+                    const formatted = new Intl.DateTimeFormat('ru-RU', {
+                        weekday: 'short',
+                        day: 'numeric',
+                        month: 'long'
+                    }).format(now);
+                    els.dateDisplay.textContent = formatted.charAt(0).toUpperCase() + formatted.slice(1);
+                } catch {
+                    els.dateDisplay.textContent = now.toLocaleDateString('ru-RU');
+                }
+            }
+
+            function applyTheme() {
+                document.documentElement.classList.toggle('dark', state.theme === 'dark');
+            }
+
+            function updatePhysicsToggleUI() {
+                if (state.physicsMode === 'gravity') {
+                    els.physicsIcon.textContent = '⬇️';
+                    els.physicsLabel.textContent = 'Гравитация';
+                } else {
+                    els.physicsIcon.textContent = '🫧';
+                    els.physicsLabel.textContent = 'Невесомость';
+                }
+            }
+
+            function updateEditModeUI() {
+                els.editModeBanner.classList.toggle('hidden', !editMode);
+                if (editMode) {
+                    els.editModeBtn.classList.add('bg-amber-500/20', 'border-amber-500/60', 'ring-2', 'ring-amber-500/30');
+                } else {
+                    els.editModeBtn.classList.remove('bg-amber-500/20', 'border-amber-500/60', 'ring-2', 'ring-amber-500/30');
+                }
+                document.querySelectorAll('.edit-badge').forEach((b) => b.classList.toggle('hidden', !editMode));
+            }
+
+            // =========================================================
+            // ПОИСК И ПОДСВЕТКА ШАРИКОВ
+            // =========================================================
+
+            function applySearchHighlight() {
+                const q = searchQuery.trim().toLowerCase();
+                physicsWorld.forEach((sim) => {
+                    sim.bodies.forEach((body) => {
+                        if (!q) {
+                            body.el.classList.remove('search-dimmed', 'search-match');
+                            return;
+                        }
+                        const hay = `${body.data.title} ${body.data.url}`.toLowerCase();
+                        const matched = hay.includes(q);
+                        body.el.classList.toggle('search-match', matched);
+                        body.el.classList.toggle('search-dimmed', !matched);
+                    });
+                });
+            }
+
+            // =========================================================
+            // РЕНДЕР ВСЕХ КОЛБ + КАРТОЧКИ "+ ДОБАВИТЬ КОЛБУ"
+            // =========================================================
+
+            function renderAllFlasks() {
+                if (resizeObserver) resizeObserver.disconnect();
+                physicsWorld.clear();
+                els.flasksGrid.innerHTML = '';
+
+                resizeObserver = new ResizeObserver((entries) => {
+                    entries.forEach((entry) => {
+                        const flaskId = entry.target.dataset.flaskId;
+                        const sim = physicsWorld.get(flaskId);
+                        if (!sim) return;
+                        sim.width = entry.contentRect.width;
+                        sim.height = entry.contentRect.height;
+                        sim.bodies.forEach((b) => constrainBodyToFlask(b, sim.width, sim.height, true));
+                    });
+                });
+
+                // Рендерим каждую колбу
+                state.flasks.forEach((flask) => {
+                    const theme = FLASK_THEMES[flask.color] || FLASK_THEMES.cyan;
+                    const liquidLevel = typeof flask.liquidLevel === 'number' ? flask.liquidLevel : 45;
+                    const flaskBubbles = state.bubbles.filter((b) => b.flaskId === flask.id);
+
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'flask-wrapper';
+                    wrapper.style.setProperty('--flask-glow-rim', theme.glowRim);
+                    wrapper.style.setProperty('--flask-glow-border', theme.glowBorder);
+                    wrapper.style.setProperty('--flask-glow-soft', theme.glowSoft);
+                    wrapper.style.setProperty('--flask-glow-bottom', theme.glowBottom);
+                    wrapper.style.setProperty('--liquid-level', `${liquidLevel}%`);
+
+                    // Декоративные всплывающие микро-пузырьки
+                    const microParticlesHtml = Array.from({ length: 6 }, (_, i) => {
+                        const left = 12 + i * 15 + (i % 2) * 4;
+                        const size = 4 + (i % 3) * 3;
+                        const dur = 5.4 + (i % 4) * 1.7;
+                        const delay = (i * 1.1).toFixed(1);
+                        return `<span class="micro-particle" style="left:${left}%; width:${size}px; height:${size}px; --dur:${dur}s; --delay:-${delay}s;"></span>`;
+                    }).join('');
+
+                    wrapper.innerHTML = `
+                        <!-- Стеклянное горлышко и ободок -->
+                        <div class="flask-neck" aria-hidden="true"></div>
+
+                        <!-- Стеклянный корпус колбы -->
+                        <section class="flask-shell flex flex-col overflow-hidden" data-flask-card="${escapeHtml(flask.id)}">
+                            <!-- Шапка колбы с быстрыми действиями -->
+                            <div class="relative z-20 flex items-center justify-between gap-2 px-3.5 py-3 border-b border-slate-200/70 dark:border-white/10 bg-white/45 dark:bg-white/[0.04]">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="text-lg sm:text-xl select-none shrink-0">${escapeHtml(flask.emoji || '🧪')}</span>
+                                    <h2 class="font-bold text-sm sm:text-base truncate" title="${escapeHtml(flask.name)}">${escapeHtml(flask.name)}</h2>
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${theme.badgeBg} shrink-0">${flaskBubbles.length}</span>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" data-add-to-flask="${escapeHtml(flask.id)}" title="Добавить шарик в колбу" class="w-7 h-7 rounded-xl bg-slate-200/75 dark:bg-white/10 hover:bg-indigo-600 hover:text-white text-sm font-bold flex items-center justify-center transition-colors cursor-pointer">+</button>
+                                    <button type="button" data-shake-flask="${escapeHtml(flask.id)}" title="Встряхнуть колбу" class="w-7 h-7 rounded-xl hover:bg-slate-200/75 dark:hover:bg-white/10 text-sm flex items-center justify-center transition-transform active:scale-90 cursor-pointer">🫨</button>
+                                    <button type="button" data-edit-flask="${escapeHtml(flask.id)}" title="Настроить колбу" class="w-7 h-7 rounded-xl hover:bg-amber-500/20 text-xs flex items-center justify-center transition-colors cursor-pointer">⚙️</button>
+                                    <button type="button" data-delete-flask="${escapeHtml(flask.id)}" title="Удалить колбу" class="w-7 h-7 rounded-xl hover:bg-rose-500/20 text-xs flex items-center justify-center transition-colors cursor-pointer">🗑️</button>
+                                </div>
+                            </div>
+
+                            <!-- Стеклянные блики и светящаяся жидкость -->
+                            <div class="flask-glass-highlight-left"></div>
+                            <div class="flask-glass-highlight-right"></div>
+                            <div class="flask-liquid"></div>
+
+                            <!-- Физическая камера колбы -->
+                            <div class="flask-chamber" data-flask-id="${escapeHtml(flask.id)}">
+                                ${microParticlesHtml}
+                                ${flaskBubbles.length === 0 ? `
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center pointer-events-none opacity-65">
+                                        <div class="text-3xl mb-2">🫧</div>
+                                        <div class="text-xs font-medium text-slate-600 dark:text-slate-300">Колба пуста.<br>Нажми «+», чтобы добавить сайт!</div>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </section>
+                    `;
+
+                    els.flasksGrid.appendChild(wrapper);
+
+                    const card = wrapper.querySelector('.flask-shell');
+                    const chamber = wrapper.querySelector('.flask-chamber');
+                    const rect = chamber.getBoundingClientRect();
+                    const width = rect.width || 300;
+                    const height = rect.height || 390;
+
+                    const sim = {
+                        flaskId: flask.id,
+                        cardEl: card,
+                        chamberEl: chamber,
+                        width,
+                        height,
+                        bodies: []
+                    };
+
+                    // Создаём 3D шарики внутри колбы
+                    flaskBubbles.forEach((bData, idx) => {
+                        const r = SIZE_RADIUS[bData.size] || SIZE_RADIUS.M;
+                        const node = document.createElement('div');
+                        node.className = 'bubble-node';
+                        node.style.width = `${r * 2}px`;
+                        node.style.height = `${r * 2}px`;
+                        node.style.setProperty('--bubble-light', theme.bubbleLight);
+                        node.style.setProperty('--bubble-mid', theme.bubbleMid);
+                        node.style.setProperty('--bubble-dark', theme.bubbleDark);
+                        node.style.setProperty('--bubble-glow', theme.bubbleGlow);
+
+                        const emojiSize = bData.size === 'L' ? 'text-2xl' : bData.size === 'S' ? 'text-lg' : 'text-xl';
+                        const imgSize = bData.size === 'L' ? 'w-7 h-7' : bData.size === 'S' ? 'w-5 h-5' : 'w-6 h-6';
+                        const labelSize = bData.size === 'S' ? 'text-[10px]' : 'text-[11px]';
+                        const faviconUrl = bData.useFavicon ? getFaviconUrl(bData.url) : '';
+                        const fallbackEmoji = escapeHtml(bData.emoji || '🌐');
+
+                        const iconHtml = faviconUrl
+                            ? `<img src="${escapeHtml(faviconUrl)}" alt="" class="bubble-favicon ${imgSize} mb-1" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"><span style="display:none;" class="${emojiSize} leading-none mb-0.5 select-none pointer-events-none">${fallbackEmoji}</span>`
+                            : `<span class="${emojiSize} leading-none mb-0.5 select-none pointer-events-none">${fallbackEmoji}</span>`;
+
+                        node.innerHTML = `
+                            <div class="bubble-sphere">
+                                <span class="edit-badge ${editMode ? '' : 'hidden'}">✏️</span>
+                                ${iconHtml}
+                                <span class="bubble-label ${labelSize} font-bold">${escapeHtml(bData.title)}</span>
+                            </div>
+                        `;
+
+                        chamber.appendChild(node);
+
+                        // Начальная раскладка шариков без наложений
+                        const cols = Math.max(2, Math.floor((width - 24) / (r * 2.1)));
+                        const col = idx % cols;
+                        const row = Math.floor(idx / cols);
+                        const startX = Math.min(width - r - 12, Math.max(r + 12, (col + 0.5) * (width / cols) + (Math.random() - 0.5) * 18));
+                        const startY = Math.min(height - r - 24, Math.max(r + 16, 48 + row * (r * 2.15) + (Math.random() - 0.5) * 14));
+
+                        const body = {
+                            id: bData.id,
+                            data: bData,
+                            el: node,
+                            r,
+                            mass: r * r,
+                            x: startX,
+                            y: startY,
+                            vx: (Math.random() - 0.5) * 115,
+                            vy: (Math.random() - 0.5) * 115,
+                            isHovered: false,
+                            isDragging: false
+                        };
+
+                        attachBubbleInteractions(body, sim);
+                        sim.bodies.push(body);
+                    });
+
+                    physicsWorld.set(flask.id, sim);
+                    resizeObserver.observe(chamber);
+                });
+
+                // Добавляем в конец сетки интерактивную стеклянную карточку "+ Добавить колбу"
+                const addCard = document.createElement('button');
+                addCard.type = 'button';
+                addCard.id = 'gridAddFlaskCard';
+                addCard.className = 'add-flask-card w-full flex flex-col items-center justify-center p-6 text-center cursor-pointer group';
+                addCard.innerHTML = `
+                    <div class="w-16 h-16 rounded-3xl bg-cyan-500/15 dark:bg-cyan-400/15 border border-cyan-500/30 flex items-center justify-center text-3xl text-cyan-600 dark:text-cyan-300 group-hover:scale-110 group-hover:bg-cyan-500 group-hover:text-white transition-all duration-200 shadow-lg shadow-cyan-500/10 mb-4">
+                        +
+                    </div>
+                    <div class="text-base font-bold text-slate-800 dark:text-slate-100 mb-1">Добавить колбу</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 max-w-[200px]">Создай новую тему: Нейросети, Музыка, Проекты или любую другую</div>
+                `;
+                addCard.addEventListener('click', () => openFlaskModal());
+                els.flasksGrid.appendChild(addCard);
+
+                bindFlaskHeaderButtons();
+                applySearchHighlight();
+            }
+
+            function bindFlaskHeaderButtons() {
+                els.flasksGrid.querySelectorAll('[data-shake-flask]').forEach((btn) => {
+                    btn.addEventListener('click', () => shakeFlask(btn.dataset.shakeFlask));
+                });
+
+                els.flasksGrid.querySelectorAll('[data-add-to-flask]').forEach((btn) => {
+                    btn.addEventListener('click', () => openBubbleModal(null, btn.dataset.addToFlask));
+                });
+
+                els.flasksGrid.querySelectorAll('[data-edit-flask]').forEach((btn) => {
+                    btn.addEventListener('click', () => openFlaskModal(btn.dataset.editFlask));
+                });
+
+                els.flasksGrid.querySelectorAll('[data-delete-flask]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const flaskId = btn.dataset.deleteFlask;
+                        const flask = state.flasks.find((f) => f.id === flaskId);
+                        if (!flask) return;
+                        const count = state.bubbles.filter((b) => b.flaskId === flaskId).length;
+                        openConfirmModal(
+                            'Удалить колбу?',
+                            `Колба «${flask.name}»${count > 0 ? ` и все шарики внутри (${count} шт.)` : ''} будут удалены.`,
+                            'Удалить',
+                            () => {
+                                state.flasks = state.flasks.filter((f) => f.id !== flaskId);
+                                state.bubbles = state.bubbles.filter((b) => b.flaskId !== flaskId);
+                                saveState();
+                                renderAllFlasks();
+                                showToast('Колба удалена');
+                            }
+                        );
+                    });
+                });
+            }
+
+            // =========================================================
+            // ИНТЕРАКТИВНОСТЬ ШАРИКОВ: DRAG & THROW, CLICK, RIGHT-CLICK, TOOLTIP
+            // =========================================================
+
+            function showTooltip(body, clientX, clientY) {
+                els.tooltipTitle.textContent = `${body.data.emoji || '🌐'} ${body.data.title}`;
+                els.tooltipUrl.textContent = extractDomain(body.data.url);
+                els.bubbleTooltip.classList.remove('hidden');
+                positionTooltip(clientX, clientY);
+            }
+
+            function positionTooltip(clientX, clientY) {
+                const pad = 14;
+                const tw = els.bubbleTooltip.offsetWidth || 180;
+                const th = els.bubbleTooltip.offsetHeight || 48;
+                let left = clientX + pad;
+                let top = clientY - th - 10;
+                if (left + tw > window.innerWidth - 10) left = clientX - tw - pad;
+                if (top < 10) top = clientY + 18;
+                els.bubbleTooltip.style.left = `${left}px`;
+                els.bubbleTooltip.style.top = `${top}px`;
+            }
+
+            function hideTooltip() {
+                els.bubbleTooltip.classList.add('hidden');
+            }
+
+            function attachBubbleInteractions(body, sim) {
+                let startClientX = 0;
+                let startClientY = 0;
+                let offsetX = 0;
+                let offsetY = 0;
+                let lastX = 0;
+                let lastY = 0;
+                let lastTime = 0;
+                let movedDistance = 0;
+
+                // Правый клик сразу открывает редактирование шарика
+                body.el.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    hideTooltip();
+                    openBubbleModal(body.data.id);
+                });
+
+                body.el.addEventListener('pointerenter', (e) => {
+                    body.isHovered = true;
+                    if (!body.isDragging && e.pointerType === 'mouse') {
+                        showTooltip(body, e.clientX, e.clientY);
+                    }
+                });
+
+                body.el.addEventListener('pointermove', (e) => {
+                    if (body.isHovered && !body.isDragging && e.pointerType === 'mouse') {
+                        positionTooltip(e.clientX, e.clientY);
+                    }
+                });
+
+                body.el.addEventListener('pointerleave', () => {
+                    body.isHovered = false;
+                    hideTooltip();
+                });
+
+                body.el.addEventListener('pointerdown', (e) => {
+                    if (e.button !== 0 && e.pointerType === 'mouse') return;
+                    e.preventDefault();
+                    body.el.setPointerCapture(e.pointerId);
+
+                    const rect = sim.chamberEl.getBoundingClientRect();
+                    const px = e.clientX - rect.left;
+                    const py = e.clientY - rect.top;
+
+                    body.isDragging = true;
+                    body.el.classList.add('is-dragging');
+                    hideTooltip();
+
+                    startClientX = e.clientX;
+                    startClientY = e.clientY;
+                    movedDistance = 0;
+                    offsetX = body.x - px;
+                    offsetY = body.y - py;
+                    lastX = body.x;
+                    lastY = body.y;
+                    lastTime = performance.now();
+                    body.vx = 0;
+                    body.vy = 0;
+
+                    const onMove = (ev) => {
+                        if (!body.isDragging) return;
+                        const now = performance.now();
+                        const dt = Math.max(0.004, (now - lastTime) / 1000);
+                        const rct = sim.chamberEl.getBoundingClientRect();
+                        const nx = ev.clientX - rct.left + offsetX;
+                        const ny = ev.clientY - rct.top + offsetY;
+
+                        movedDistance = Math.hypot(ev.clientX - startClientX, ev.clientY - startClientY);
+
+                        const instVx = (nx - lastX) / dt;
+                        const instVy = (ny - lastY) / dt;
+                        body.vx = body.vx * 0.45 + instVx * 0.55;
+                        body.vy = body.vy * 0.45 + instVy * 0.55;
+
+                        body.x = nx;
+                        body.y = ny;
+                        constrainBodyToFlask(body, sim.width, sim.height, false);
+
+                        lastX = body.x;
+                        lastY = body.y;
+                        lastTime = now;
+                    };
+
+                    const onUp = (ev) => {
+                        if (!body.isDragging) return;
+                        body.isDragging = false;
+                        body.el.classList.remove('is-dragging');
+                        try { body.el.releasePointerCapture(ev.pointerId); } catch {}
+
+                        window.removeEventListener('pointermove', onMove);
+                        window.removeEventListener('pointerup', onUp);
+                        window.removeEventListener('pointercancel', onUp);
+
+                        const maxThrow = 1150;
+                        const spd = Math.hypot(body.vx, body.vy);
+                        if (spd > maxThrow) {
+                            body.vx = (body.vx / spd) * maxThrow;
+                            body.vy = (body.vy / spd) * maxThrow;
+                        }
+
+                        // Если перемещение меньше 6px — это клик
+                        if (movedDistance < 6) {
+                            if (editMode) {
+                                openBubbleModal(body.data.id);
+                            } else {
+                                const targetUrl = normalizeUrl(body.data.url);
+                                if (state.openInNewTab) {
+                                    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+                                } else {
+                                    window.location.href = targetUrl;
+                                }
+                            }
+                        }
+                    };
+
+                    window.addEventListener('pointermove', onMove);
+                    window.addEventListener('pointerup', onUp);
+                    window.addEventListener('pointercancel', onUp);
+                });
+            }
+
+            // =========================================================
+            // 2D ФИЗИЧЕСКИЙ ДВИЖОК (60 FPS)
+            // =========================================================
+
+            function constrainBodyToFlask(b, w, h, bounce) {
+                const restitution = state.physicsMode === 'gravity' ? 0.62 : 0.94;
+                const pad = 4;
+                const cornerR = 52;
+
+                if (b.x - b.r < pad) {
+                    b.x = pad + b.r;
+                    if (bounce && b.vx < 0) b.vx = -b.vx * restitution;
+                } else if (b.x + b.r > w - pad) {
+                    b.x = w - pad - b.r;
+                    if (bounce && b.vx > 0) b.vx = -b.vx * restitution;
+                }
+
+                if (b.y - b.r < pad) {
+                    b.y = pad + b.r;
+                    if (bounce && b.vy < 0) b.vy = -b.vy * restitution;
+                } else if (b.y + b.r > h - pad) {
+                    b.y = h - pad - b.r;
+                    if (bounce && b.vy > 0) {
+                        b.vy = -b.vy * restitution;
+                        if (state.physicsMode === 'gravity') b.vx *= 0.96;
+                    }
+                }
+
+                // Скруглённые нижние углы стеклянной колбы
+                const innerCornerR = Math.max(0, cornerR - pad - b.r);
+                const leftCornerX = cornerR;
+                const rightCornerX = w - cornerR;
+                const bottomCornerY = h - cornerR;
+
+                if (b.y > bottomCornerY && b.x < leftCornerX) {
+                    const dx = b.x - leftCornerX;
+                    const dy = b.y - bottomCornerY;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist > innerCornerR && dist > 0.001) {
+                        const nx = dx / dist;
+                        const ny = dy / dist;
+                        b.x = leftCornerX + nx * innerCornerR;
+                        b.y = bottomCornerY + ny * innerCornerR;
+                        if (bounce) {
+                            const vn = b.vx * nx + b.vy * ny;
+                            if (vn > 0) {
+                                b.vx -= (1 + restitution) * vn * nx;
+                                b.vy -= (1 + restitution) * vn * ny;
+                            }
+                        }
+                    }
+                } else if (b.y > bottomCornerY && b.x > rightCornerX) {
+                    const dx = b.x - rightCornerX;
+                    const dy = b.y - bottomCornerY;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist > innerCornerR && dist > 0.001) {
+                        const nx = dx / dist;
+                        const ny = dy / dist;
+                        b.x = rightCornerX + nx * innerCornerR;
+                        b.y = bottomCornerY + ny * innerCornerR;
+                        if (bounce) {
+                            const vn = b.vx * nx + b.vy * ny;
+                            if (vn > 0) {
+                                b.vx -= (1 + restitution) * vn * nx;
+                                b.vy -= (1 + restitution) * vn * ny;
+                            }
+                        }
+                    }
+                }
+            }
+
+            function resolveBubbleCollisions(bodies) {
+                const restitution = state.physicsMode === 'gravity' ? 0.68 : 0.94;
+                const count = bodies.length;
+
+                for (let i = 0; i < count; i++) {
+                    for (let j = i + 1; j < count; j++) {
+                        const a = bodies[i];
+                        const b = bodies[j];
+                        const dx = b.x - a.x;
+                        const dy = b.y - a.y;
+                        const minDist = a.r + b.r + 1.5;
+                        const distSq = dx * dx + dy * dy;
+
+                        if (distSq < minDist * minDist) {
+                            const dist = Math.sqrt(distSq) || 0.01;
+                            const nx = dx / dist;
+                            const ny = dy / dist;
+                            const overlap = minDist - dist;
+
+                            const invMassA = a.isDragging ? 0 : 1 / a.mass;
+                            const invMassB = b.isDragging ? 0 : 1 / b.mass;
+                            const totalInvMass = invMassA + invMassB;
+                            if (totalInvMass === 0) continue;
+
+                            const sepX = nx * (overlap / totalInvMass);
+                            const sepY = ny * (overlap / totalInvMass);
+                            a.x -= sepX * invMassA;
+                            a.y -= sepY * invMassA;
+                            b.x += sepX * invMassB;
+                            b.y += sepY * invMassB;
+
+                            const rvx = b.vx - a.vx;
+                            const rvy = b.vy - a.vy;
+                            const velAlongNormal = rvx * nx + rvy * ny;
+
+                            if (velAlongNormal < 0) {
+                                const impulse = (-(1 + restitution) * velAlongNormal) / totalInvMass;
+                                const ix = impulse * nx;
+                                const iy = impulse * ny;
+                                a.vx -= ix * invMassA;
+                                a.vy -= iy * invMassA;
+                                b.vx += ix * invMassB;
+                                b.vy += iy * invMassB;
+                            }
+                        }
+                    }
+                }
+            }
+
+            function physicsStep(now) {
+                const rawDt = (now - lastFrameTime) / 1000;
+                lastFrameTime = now;
+                const dt = Math.min(rawDt, 0.033);
+
+                const isGravity = state.physicsMode === 'gravity';
+                const subSteps = 2;
+                const subDt = dt / subSteps;
+
+                physicsWorld.forEach((sim) => {
+                    const { bodies, width, height } = sim;
+
+                    for (let s = 0; s < subSteps; s++) {
+                        for (let i = 0; i < bodies.length; i++) {
+                            const b = bodies[i];
+                            if (b.isDragging) continue;
+
+                            if (isGravity) {
+                                b.vy += 940 * subDt;
+                                b.vx *= 0.996;
+                                b.vy *= 0.996;
+                            } else {
+                                b.vx += (Math.random() - 0.5) * 48 * subDt;
+                                b.vy += (Math.random() - 0.5) * 48 * subDt;
+                                const spd = Math.hypot(b.vx, b.vy);
+                                if (spd > 190) {
+                                    b.vx *= 0.985;
+                                    b.vy *= 0.985;
+                                } else if (spd < 28 && !b.isHovered) {
+                                    const ang = Math.random() * Math.PI * 2;
+                                    b.vx += Math.cos(ang) * 16 * subDt;
+                                    b.vy += Math.sin(ang) * 16 * subDt;
+                                }
+                            }
+
+                            if (b.isHovered) {
+                                b.vx *= 0.84;
+                                b.vy *= 0.84;
+                            }
+
+                            b.x += b.vx * subDt;
+                            b.y += b.vy * subDt;
+
+                            constrainBodyToFlask(b, width, height, true);
+                        }
+
+                        resolveBubbleCollisions(bodies);
+                    }
+
+                    for (let i = 0; i < bodies.length; i++) {
+                        const b = bodies[i];
+                        const tx = (b.x - b.r).toFixed(2);
+                        const ty = (b.y - b.r).toFixed(2);
+                        b.el.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+                    }
+                });
+
+                requestAnimationFrame(physicsStep);
+            }
+
+            function shakeFlask(flaskId) {
+                const sim = physicsWorld.get(flaskId);
+                if (!sim) return;
+
+                sim.cardEl.classList.remove('flask-shaking');
+                void sim.cardEl.offsetWidth;
+                sim.cardEl.classList.add('flask-shaking');
+
+                sim.bodies.forEach((b) => {
+                    if (b.isDragging) return;
+                    b.vx += (Math.random() - 0.5) * 700;
+                    b.vy += state.physicsMode === 'gravity'
+                        ? -(400 + Math.random() * 440)
+                        : (Math.random() - 0.5) * 700;
+                });
+            }
+
+            function shakeAllFlasks() {
+                physicsWorld.forEach((_, flaskId) => shakeFlask(flaskId));
+            }
+
+            // =========================================================
+            // МОДАЛЬНЫЕ ОКНА (КОЛБЫ, ШАРИКИ, НАСТРОЙКИ, ПОДТВЕРЖДЕНИЕ)
+            // =========================================================
+
+            function showModal(el) {
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            }
+
+            function hideModal(el) {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            }
+
+            function renderFlaskModalPickers() {
+                els.flaskEmojiPresets.innerHTML = FLASK_EMOJI_PRESETS.map((em) => `
+                    <button type="button" data-f-emoji="${em}" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-cyan-500/20 text-base flex items-center justify-center transition-colors cursor-pointer">${em}</button>
+                `).join('');
+
+                els.flaskEmojiPresets.querySelectorAll('[data-f-emoji]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        els.flaskEmojiInput.value = btn.dataset.fEmoji;
+                    });
+                });
+
+                els.flaskColorPicker.innerHTML = Object.entries(FLASK_THEMES).map(([key, th]) => {
+                    const active = key === selectedFlaskColor;
+                    return `
+                        <button type="button" data-f-color="${key}" class="flex items-center gap-2 px-2.5 py-2 rounded-2xl border text-xs font-semibold transition-all cursor-pointer ${active ? 'border-cyan-500 bg-cyan-500/10 text-slate-900 dark:text-white ring-1 ring-cyan-500' : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'}">
+                            <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${th.swatch}; box-shadow: 0 0 8px ${th.swatch};"></span>
+                            <span class="truncate">${th.name}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                els.flaskColorPicker.querySelectorAll('[data-f-color]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        selectedFlaskColor = btn.dataset.fColor;
+                        renderFlaskModalPickers();
+                    });
+                });
+            }
+
+            function openFlaskModal(flaskId = null) {
+                if (flaskId) {
+                    const f = state.flasks.find((item) => item.id === flaskId);
+                    if (!f) return;
+                    els.flaskModalTitle.textContent = 'Настроить колбу';
+                    els.flaskIdInput.value = f.id;
+                    els.flaskNameInput.value = f.name;
+                    els.flaskEmojiInput.value = f.emoji || '🧪';
+                    selectedFlaskColor = f.color || 'cyan';
+                    const lvl = typeof f.liquidLevel === 'number' ? f.liquidLevel : 45;
+                    els.flaskLiquidInput.value = lvl;
+                    els.flaskLiquidValue.textContent = `${lvl}%`;
+                } else {
+                    els.flaskModalTitle.textContent = 'Новая колба';
+                    els.flaskIdInput.value = '';
+                    els.flaskNameInput.value = '';
+                    els.flaskEmojiInput.value = '🧪';
+                    // Выбираем цвет, которого ещё меньше всего
+                    const colors = Object.keys(FLASK_THEMES);
+                    selectedFlaskColor = colors[state.flasks.length % colors.length];
+                    els.flaskLiquidInput.value = 45;
+                    els.flaskLiquidValue.textContent = '45%';
+                }
+
+                renderFlaskModalPickers();
+                showModal(els.flaskModal);
+                setTimeout(() => els.flaskNameInput.focus(), 50);
+            }
+
+            function updateBubbleSizePickerUI() {
+                els.bubbleSizePicker.querySelectorAll('.size-btn').forEach((btn) => {
+                    const active = btn.dataset.size === selectedBubbleSize;
+                    btn.classList.toggle('bg-indigo-600', active);
+                    btn.classList.toggle('text-white', active);
+                    btn.classList.toggle('border-indigo-600', active);
+                    btn.classList.toggle('bg-slate-50', !active);
+                    btn.classList.toggle('dark:bg-slate-950', !active);
+                });
+            }
+
+            function openBubbleModal(bubbleId = null, presetFlaskId = null) {
+                if (state.flasks.length === 0) {
+                    showToast('Сначала создай хотя бы одну колбу', 'error');
+                    openFlaskModal();
+                    return;
+                }
+
+                els.bubbleFlaskSelect.innerHTML = state.flasks
+                    .map((f) => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.emoji)} ${escapeHtml(f.name)}</option>`)
+                    .join('');
+
+                if (bubbleId) {
+                    const b = state.bubbles.find((item) => item.id === bubbleId);
+                    if (!b) return;
+                    els.bubbleModalTitle.textContent = 'Редактировать шарик';
+                    els.bubbleIdInput.value = b.id;
+                    els.bubbleTitleInput.value = b.title;
+                    els.bubbleUrlInput.value = b.url;
+                    els.bubbleFlaskSelect.value = b.flaskId;
+                    els.bubbleAutoFaviconToggle.checked = b.useFavicon !== false;
+                    els.bubbleEmojiInput.value = b.emoji || '🌐';
+                    selectedBubbleSize = b.size || 'M';
+                    els.deleteBubbleFromModalBtn.classList.remove('hidden');
+                } else {
+                    els.bubbleModalTitle.textContent = 'Новый шарик-сайт';
+                    els.bubbleIdInput.value = '';
+                    els.bubbleTitleInput.value = '';
+                    els.bubbleUrlInput.value = '';
+                    els.bubbleAutoFaviconToggle.checked = true;
+                    els.bubbleEmojiInput.value = '🌐';
+                    els.bubbleFlaskSelect.value = presetFlaskId || state.flasks[0].id;
+                    selectedBubbleSize = 'M';
+                    els.deleteBubbleFromModalBtn.classList.add('hidden');
+                }
+
+                updateBubbleSizePickerUI();
+                showModal(els.bubbleModal);
+                setTimeout(() => els.bubbleTitleInput.focus(), 50);
+            }
+
+            function openConfirmModal(title, message, okText, cb) {
+                els.confirmTitle.textContent = title;
+                els.confirmMessage.textContent = message;
+                els.confirmOkBtn.textContent = okText;
+                confirmCallback = cb;
+                showModal(els.confirmModal);
+            }
+
+            // =========================================================
+            // СОБЫТИЯ ИНТЕРФЕЙСА
+            // =========================================================
+
+            function initEvents() {
+                // Приветствие
+                els.greetingBtn.addEventListener('click', () => {
+                    els.greetingInput.value = state.greeting;
+                    els.greetingBtn.classList.add('hidden');
+                    els.greetingInput.classList.remove('hidden');
+                    els.greetingInput.focus();
+                    els.greetingInput.select();
+                });
+
+                function saveGreeting() {
+                    const val = els.greetingInput.value.trim() || 'Привет, Друг!';
+                    state.greeting = val;
+                    els.greetingDisplay.textContent = val;
+                    els.greetingInput.classList.add('hidden');
+                    els.greetingBtn.classList.remove('hidden');
+                    saveState();
+                }
+
+                els.greetingInput.addEventListener('blur', saveGreeting);
+                els.greetingInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') { e.preventDefault(); saveGreeting(); }
+                    if (e.key === 'Escape') {
+                        els.greetingInput.classList.add('hidden');
+                        els.greetingBtn.classList.remove('hidden');
+                    }
+                });
+
+                // Умный поиск
+                els.searchInput.addEventListener('input', (e) => {
+                    searchQuery = e.target.value;
+                    els.clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+                    applySearchHighlight();
+                });
+
+                els.clearSearchBtn.addEventListener('click', () => {
+                    searchQuery = '';
+                    els.searchInput.value = '';
+                    els.clearSearchBtn.classList.add('hidden');
+                    applySearchHighlight();
+                    els.searchInput.focus();
+                });
+
+                els.searchForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const q = els.searchInput.value.trim();
+                    if (!q) return;
+                    window.open(`https://www.google.com/search?q=${encodeURIComponent(q)}`, '_blank', 'noopener,noreferrer');
+                });
+
+                // Кнопки шапки
+                els.addFlaskBtn.addEventListener('click', () => openFlaskModal());
+                els.addBubbleBtn.addEventListener('click', () => openBubbleModal());
+                els.shakeAllBtn.addEventListener('click', shakeAllFlasks);
+
+                els.physicsToggleBtn.addEventListener('click', () => {
+                    state.physicsMode = state.physicsMode === 'zero-g' ? 'gravity' : 'zero-g';
+                    updatePhysicsToggleUI();
+                    saveState();
+                    if (state.physicsMode === 'zero-g') {
+                        physicsWorld.forEach((sim) => {
+                            sim.bodies.forEach((b) => {
+                                b.vx += (Math.random() - 0.5) * 150;
+                                b.vy -= 90 + Math.random() * 110;
+                            });
+                        });
+                    }
+                    showToast(state.physicsMode === 'gravity' ? 'Включена гравитация' : 'Включена невесомость');
+                });
+
+                els.editModeBtn.addEventListener('click', () => {
+                    editMode = !editMode;
+                    updateEditModeUI();
+                });
+                els.exitEditModeBtn.addEventListener('click', () => {
+                    editMode = false;
+                    updateEditModeUI();
+                });
+
+                els.themeToggleBtn.addEventListener('click', () => {
+                    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+                    applyTheme();
+                    saveState();
+                });
+
+                els.settingsBtn.addEventListener('click', () => {
+                    els.openNewTabToggle.checked = Boolean(state.openInNewTab);
+                    showModal(els.settingsModal);
+                });
+
+                els.openNewTabToggle.addEventListener('change', (e) => {
+                    state.openInNewTab = e.target.checked;
+                    saveState();
+                    showToast('Настройка сохранена');
+                });
+
+                // Слайдер уровня жидкости
+                els.flaskLiquidInput.addEventListener('input', (e) => {
+                    els.flaskLiquidValue.textContent = `${e.target.value}%`;
+                });
+
+                // Сохранение колбы
+                els.flaskForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const id = els.flaskIdInput.value;
+                    const name = els.flaskNameInput.value.trim();
+                    const emoji = els.flaskEmojiInput.value.trim() || '🧪';
+                    const color = selectedFlaskColor;
+                    const liquidLevel = Number(els.flaskLiquidInput.value) || 45;
+
+                    if (!name) return;
+
+                    if (id) {
+                        const idx = state.flasks.findIndex((f) => f.id === id);
+                        if (idx !== -1) {
+                            state.flasks[idx] = { ...state.flasks[idx], name, emoji, color, liquidLevel };
+                        }
+                        showToast('Колба обновлена');
+                    } else {
+                        state.flasks.push({
+                            id: generateId('flask'),
+                            name,
+                            emoji,
+                            color,
+                            liquidLevel
+                        });
+                        showToast(`Колба «${name}» добавлена!`);
+                    }
+
+                    saveState();
+                    hideModal(els.flaskModal);
+                    renderAllFlasks();
+                });
+
+                // Размер шарика
+                els.bubbleSizePicker.querySelectorAll('.size-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        selectedBubbleSize = btn.dataset.size;
+                        updateBubbleSizePickerUI();
+                    });
+                });
+
+                // Сохранение шарика
+                els.bubbleForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const id = els.bubbleIdInput.value;
+                    const title = els.bubbleTitleInput.value.trim();
+                    const url = normalizeUrl(els.bubbleUrlInput.value);
+                    const flaskId = els.bubbleFlaskSelect.value;
+                    const useFavicon = els.bubbleAutoFaviconToggle.checked;
+                    const emoji = els.bubbleEmojiInput.value.trim() || '🌐';
+                    const size = selectedBubbleSize;
+
+                    if (!title || !url) return;
+
+                    if (id) {
+                        const idx = state.bubbles.findIndex((b) => b.id === id);
+                        if (idx !== -1) {
+                            state.bubbles[idx] = { ...state.bubbles[idx], title, url, flaskId, useFavicon, emoji, size };
+                        }
+                        showToast('Шарик обновлён');
+                    } else {
+                        state.bubbles.push({
+                            id: generateId('b'),
+                            flaskId,
+                            title,
+                            url,
+                            useFavicon,
+                            emoji,
+                            size
+                        });
+                        showToast('Шарик добавлен в колбу!');
+                    }
+
+                    saveState();
+                    hideModal(els.bubbleModal);
+                    renderAllFlasks();
+                });
+
+                // Удаление шарика из модалки
+                els.deleteBubbleFromModalBtn.addEventListener('click', () => {
+                    const id = els.bubbleIdInput.value;
+                    const b = state.bubbles.find((item) => item.id === id);
+                    if (!b) return;
+                    hideModal(els.bubbleModal);
+                    openConfirmModal(
+                        'Удалить шарик?',
+                        `Удалить сайт «${b.title}» из колбы?`,
+                        'Удалить',
+                        () => {
+                            state.bubbles = state.bubbles.filter((item) => item.id !== id);
+                            saveState();
+                            renderAllFlasks();
+                            showToast('Шарик удалён');
+                        }
+                    );
+                });
+
+                // Экспорт / Импорт / Сброс
+                els.exportJsonBtn.addEventListener('click', () => {
+                    try {
+                        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `welcome-lab-${new Date().toISOString().slice(0, 10)}.json`;
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        URL.revokeObjectURL(url);
+                        showToast('Резервная копия скачана');
+                    } catch {
+                        showToast('Ошибка экспорта', 'error');
+                    }
+                });
+
+                els.importJsonInput.addEventListener('change', (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        try {
+                            const imported = JSON.parse(ev.target.result);
+                            if (!imported || !Array.isArray(imported.flasks) || !Array.isArray(imported.bubbles)) {
+                                throw new Error('Неверный формат');
+                            }
+                            state = { ...getDefaultState(), ...imported };
+                            saveState();
+                            applyTheme();
+                            els.greetingDisplay.textContent = state.greeting;
+                            updatePhysicsToggleUI();
+                            renderAllFlasks();
+                            hideModal(els.settingsModal);
+                            showToast('Колбы и шарики импортированы');
+                        } catch {
+                            showToast('Неверный JSON файл', 'error');
+                        } finally {
+                            els.importJsonInput.value = '';
+                        }
+                    };
+                    reader.readAsText(file);
+                });
+
+                els.resetDefaultsBtn.addEventListener('click', () => {
+                    hideModal(els.settingsModal);
+                    openConfirmModal(
+                        'Сбросить по умолчанию?',
+                        'Все текущие колбы и шарики будут заменены на 4 стартовые колбы.',
+                        'Сбросить',
+                        () => {
+                            state = getDefaultState();
+                            saveState();
+                            applyTheme();
+                            els.greetingDisplay.textContent = state.greeting;
+                            updatePhysicsToggleUI();
+                            renderAllFlasks();
+                            showToast('Стартовые колбы восстановлены');
+                        }
+                    );
+                });
+
+                // Подтверждение
+                els.confirmCancelBtn.addEventListener('click', () => {
+                    confirmCallback = null;
+                    hideModal(els.confirmModal);
+                });
+                els.confirmOkBtn.addEventListener('click', () => {
+                    if (typeof confirmCallback === 'function') confirmCallback();
+                    confirmCallback = null;
+                    hideModal(els.confirmModal);
+                });
+
+                // Закрытие модалок
+                document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const modal = document.getElementById(btn.dataset.closeModal);
+                        if (modal) hideModal(modal);
+                    });
+                });
+
+                [els.bubbleModal, els.flaskModal, els.settingsModal, els.confirmModal].forEach((m) => {
+                    m.addEventListener('click', (e) => {
+                        if (e.target === m) hideModal(m);
+                    });
+                });
+
+                // Горячие клавиши
+                document.addEventListener('keydown', (e) => {
+                    const tag = document.activeElement?.tagName;
+                    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+                    if (e.key === '/' && !typing) {
+                        e.preventDefault();
+                        els.searchInput.focus();
+                    } else if (e.key === 'Escape') {
+                        [els.bubbleModal, els.flaskModal, els.settingsModal, els.confirmModal].forEach(hideModal);
+                    }
+                });
+            }
+
+            // =========================================================
+            // ЗАПУСК ПРИЛОЖЕНИЯ
+            // =========================================================
+            function init() {
+                applyTheme();
+                els.greetingDisplay.textContent = state.greeting;
+                updateClock();
+                setInterval(updateClock, 10000);
+                updatePhysicsToggleUI();
+                renderAllFlasks();
+                initEvents();
+                lastFrameTime = performance.now();
+                requestAnimationFrame(physicsStep);
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>
